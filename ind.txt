@@ -1,0 +1,46 @@
+const http = require("http");
+const fs = require("fs");
+const url = require("url");
+const express = require("express");
+const app = express();
+app.get('/', (req, res) => {
+    return res.send("Hello from Homepage");
+    break;
+})
+app.get('/about'(req, res)=> {
+    return res.send("Hello from the about page");
+})
+
+const mysever = http.createServer((req, res) => {
+    const log = `${Date.now()}: RequestMethod=${req.method} New request recieved\n`;
+    const myUrl = url.parse(req.url, true);
+    console.log(myUrl);
+    fs.appendFile("./logs.txt", log, (err, data) => {
+        switch (myUrl.pathname) {
+            case "/":
+                if (req.method === "GET") res.end("Homepage");
+                break;
+            case "/about":
+                const username = myUrl.query.name;
+                res.end(`Hello ${username} `);
+                break;
+            case "/search":
+                const query = myUrl.query.search_query;
+                res.end("Here are your search resultas for" + query);
+                break;
+            case "/signup":
+                if (req.method === "GET") res.end("This is a signup form");
+
+                else if (req.method === "POST")
+                    //DB Query save the data to the database
+                    res.end("Success");
+                break;
+            default: res.end("Error 404");
+        }
+
+        // res.end("Hello again from the server\n");
+    })
+});
+mysever.listen(8000, '0.0.0.0', () => {
+    console.log("Server started");
+})
